@@ -81,6 +81,8 @@ RUN sed -E 's/^(\s*if_BA:\s*)0\b/\11/' src/VINA-SLAM/config/mid360.yaml > src/VI
 # preflight check used by the run script.
 COPY ./overlay/launch/  ./src/VINA-SLAM/launch/
 COPY ./overlay/rviz/    ./src/VINA-SLAM/rviz_cfg/
+# Canonical-bag parameter file, installed with VINA-SLAM's own config/.
+COPY ./overlay/config/  ./src/VINA-SLAM/config/
 COPY ./overlay/scripts/ /ros2_ws/scripts/
 
 # The final guard fails the image build loudly if an executable is missing.

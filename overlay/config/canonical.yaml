@@ -1,0 +1,117 @@
+# VINA-SLAM configuration for the benchmark's canonical bag (see
+# benchmark-HDMapping-Orchestration README, "Canonical bag": /lidar/pointcloud
+# PointCloud2 with x y z intensity ring time t, /lidar/imu, both frame "lidar").
+# VINA-SLAM's own config/velodyne.yaml, unchanged except the sensor description:
+#   - General/lid_topic, imu_topic: the canonical topics
+#   - General/lidar_type stays 1 (Velodyne: float32 `time` in s, uint16 `ring`)
+#   - General/blind: 0.5 m (the template's 0.0 keeps returns from the operator)
+#   - General/extrinsic_tran, extrinsic_rota: identity
+# Saving (bag_path, save_path, bagname, is_save_*) is set by vina_slam_bench.launch.py.
+vina_slam:
+  ros__parameters:
+    finish: false
+    # ---------- General ----------
+    General:
+      lid_topic: "/lidar/pointcloud"
+      imu_topic: "/lidar/imu"
+
+      # rosbag2 directory to read (required). lid_topic / imu_topic select which streams to use.
+      bag_path: ""
+
+
+      # Relative paths are resolved from the directory where `ros2 launch` is executed.
+      # Example: run from /home/zry/Code/VINA_SLAM -> data/M2UD/Mixed/mixed_03/
+      save_path: "data/M2UD/Mixed/"
+      bagname: "mixed_03"
+      # LiDAR type: 0=Livox CustomMsg, 1=Velodyne, 2=Ouster, 3=Hesai, 4=RoboSense, 5=Simulation, 6=RoboSense Airy, 7=Livox MID360 PointCloud2
+      lidar_type: 1
+      # Blind zone radius (m), points within this range are ignored
+      blind: 0.5
+      # Take every N-th point for raw point cloud sparsification
+      point_filter_num: 1
+
+      # # LiDAR-to-IMU extrinsic: translation [x, y, z] (m) - M2UD 6-wheeled
+      # extrinsic_tran: [0.76802, -0.11605, 0.2772]
+      # # LiDAR-to-IMU extrinsic: rotation matrix (row-major 3x3)
+      # extrinsic_rota:
+      #   [
+      #     0.999977863,
+      #     -0.001054061,
+      #     -0.006569848,
+      #     0.001099534,
+      #     0.999975440,
+      #     0.006921682,
+      #     0.006562391,
+      #     -0.006928752,
+      #     0.999954463,
+      #   ]
+
+      # LiDAR-to-IMU extrinsic: identity (the canonical bag's IMU is in the lidar frame)
+      extrinsic_tran: [0.0, 0.0, 0.0]
+      extrinsic_rota: [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
+
+      # Save per-frame PCDs (IMU/body frame, written on a background thread) under save_path/bagname/pcd.
+      # Apply the matching TUM trajectory row to place a frame in the world: 0=disabled, 1=enabled
+      is_save_map: 0
+      # Save optimized per-frame poses in TUM format (timestamp tx ty tz qx qy qz qw).
+      # timestamp is the scan-end time (the sweep's last point), matching what the pose and the PCD represent:
+      # 0=disabled, 1=enabled
+      is_save_pose: 1
+      # Directory to save pose trajectory file; defaults to save_path/bagname/ if empty
+      pose_save_path: "/home/zry/data_sets/M2UD/parking"
+      # Pose trajectory filename
+      pose_filename: "VNCLio_trajectory_parking_01.txt"
+      # Enable local BA: 0=EKF only, 1=sliding-window BA
+      if_BA: 1
+      # Enable voxel plane and normal visualization in RViz: 0=disabled, 1=enabled
+      enable_visualization: 0
+      # Max octree layer shown in voxel plane/normal visualization (0=root only)
+      visualization_max_layer: 3
+      # Max voxel plane/normal visualization publish rate in Hz; <=0 publishes every checked frame
+      visualization_publish_hz: 10.0
+
+    # ---------- Odometry ----------
+    Odometry:
+      # Gyroscope measurement noise covariance (EKF process noise)
+      cov_gyr: 0.01
+      # Accelerometer measurement noise covariance
+      cov_acc: 1.0
+      # Gyroscope bias random-walk noise
+      rdw_gyr: 0.0001
+      # Accelerometer bias random-walk noise
+      rdw_acc: 0.0001
+      # Point cloud voxel downsample grid size (m); larger = faster but coarser
+      down_size: 0.1
+      # LiDAR range error (m), used for radial component of point covariance
+      dept_err: 0.02
+      # LiDAR angular error (deg), used for angular component of point covariance
+      beam_err: 0.05
+      # Voxel map grid size (m), octree root node edge length
+      voxel_size: 1.0
+      # Min eigenvalue threshold for plane detection; smaller = stricter
+      min_eigen_value: 0.0025
+      # 0=normal (has timestamps, IMU motion compensation), 1=no timestamps (skip deskewing)
+      point_notime: 0
+
+    # ---------- LocalBA ----------
+    LocalBA:
+      # Sliding window size (number of frames)
+      win_size: 10
+      # Octree max recursion depth (0=root only)
+      max_layer: 3
+      # Gyroscope noise for IMU preintegration in BA
+      cov_gyr: 0.01
+      # Accelerometer noise for IMU preintegration in BA
+      cov_acc: 2.0
+      # Bias random-walk noise (gyroscope) in BA
+      rdw_gyr: 0.0001
+      # Bias random-walk noise (accelerometer) in BA
+      rdw_acc: 0.0001
+      # Min points per voxel for BA; voxels below this produce no constraint
+      min_ba_point: 1
+      # Per-layer plane eigenvalue ratio threshold (inverted after loading); larger = more lenient
+      plane_eigen_value_thre: [4.0, 4.0, 4.0, 4.0]
+      # IMU factor weight in BA optimization; larger = stronger IMU constraint
+      imu_coef: 0.0002
+      # Number of threads for BA Hessian computation and voxel processing
+      thread_num: 5

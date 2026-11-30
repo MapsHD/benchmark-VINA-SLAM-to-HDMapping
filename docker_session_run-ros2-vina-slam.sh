@@ -26,9 +26,10 @@ RESULTS_NAME="vina-slam-results"
 HDMAPPING_OUT_NAME="output_hdmapping"
 
 # VINA-SLAM parameter file: a file on the host, or the name of one shipped with
-# VINA-SLAM in its config/ folder. Default: mid360_bench.yaml, VINA-SLAM's
-# mid360.yaml (/livox/lidar CustomMsg + /livox/imu) with the local BA on.
-CONFIG_FILE="${CONFIG_FILE:-mid360_bench.yaml}"
+# VINA-SLAM in its config/ folder (the image adds mid360_bench.yaml and
+# canonical.yaml there). Default: the benchmark's canonical bag
+# (/lidar/pointcloud + /lidar/imu), canonical.yaml.
+CONFIG_FILE="${CONFIG_FILE:-canonical.yaml}"
 
 # RViz on by default — the live view of how VINA-SLAM tracks the dataset.
 USE_RVIZ="${USE_RVIZ:-1}"
@@ -50,7 +51,7 @@ usage() {
   echo
   echo "Environment variables:"
   echo "  CONFIG_FILE - VINA-SLAM parameter file: a host *.yaml, or the name of one in"
-  echo "                VINA-SLAM's config/ folder    (default: mid360_bench.yaml)"
+  echo "                VINA-SLAM's config/ folder    (default: canonical.yaml)"
   echo "  USE_RVIZ    - 1/0, launch RViz live view    (default: 1)"
   exit 1
 }
